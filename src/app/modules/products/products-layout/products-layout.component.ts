@@ -46,6 +46,7 @@ export class ProductsLayoutComponent implements OnInit {
             'filterd products are got successfuly:',
             response.products,
           );
+
           this.products = response.products;
         },
         error: (err) => {

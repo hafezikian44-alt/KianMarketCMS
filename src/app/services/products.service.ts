@@ -52,9 +52,18 @@ export class ProductsService {
     this.categurySub.next(slug);
     console.log(this.categurySlug);
   }
+  resetProductSlug() {
+    this.categurySub.next('');
+  }
   getProductsByCategory(slug: string): Observable<IProductsResponseDto> {
-    return this.http.get<IProductsResponseDto>(
-      `https://dummyjson.com/products/category/${slug}`,
-    );
+    if (slug === '') {
+      return this.http.get<IProductsResponseDto>(
+        `https://dummyjson.com/products?limit=6&skip=0`,
+      );
+    } else {
+      return this.http.get<IProductsResponseDto>(
+        `https://dummyjson.com/products/category/${slug}`,
+      );
+    }
   }
 }

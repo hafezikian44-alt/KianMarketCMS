@@ -16,5 +16,7 @@ export class MainAsideComponent {
     this.productsService.getProductSlug(slug);
   }
 
-  onResetFilter() {}
+  onResetFilter() {
+    this.productsService.resetProductSlug();
+  }
 }
