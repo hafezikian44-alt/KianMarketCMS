@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ICategoryDto } from 'src/app/dtos/products.dto';
 import { categoriesDb } from 'src/app/Db/category.db';
 import { ProductsService } from 'src/app/services/products.service';
+import Fuse from 'fuse.js';
 @Component({
   selector: 'app-main-aside',
   templateUrl: './main-aside.component.html',
@@ -11,6 +12,7 @@ import { ProductsService } from 'src/app/services/products.service';
 export class MainAsideComponent {
   productsService = inject(ProductsService);
   categories: ICategoryDto[] = categoriesDb;
+  searchValue: string = '';
 
   onCategory(slug: string) {
     this.productsService.getProductSlug(slug);
@@ -18,5 +20,20 @@ export class MainAsideComponent {
 
   onResetFilter() {
     this.productsService.resetProductSlug();
+  }
+
+  onSearchBtn() {
+    if (this.searchValue === '') {
+      this.categories = categoriesDb;
+    } else {
+      const fuse = new Fuse(this.categories, {
+        keys: ['name'],
+        threshold: 0.6,
+      });
+      const result = fuse.search(this.searchValue).map((r) => {
+        return r.item;
+      });
+      this.categories = result;
+    }
   }
 }

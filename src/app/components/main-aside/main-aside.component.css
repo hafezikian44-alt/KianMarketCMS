@@ -29,6 +29,9 @@
   font-size: 24px;
   background: linear-gradient(140deg, #2dd4df, #3769ef);
 }
+.pointer {
+  cursor: pointer;
+}
 
 .brand-copy {
   display: grid;

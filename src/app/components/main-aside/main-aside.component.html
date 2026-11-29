@@ -40,14 +40,15 @@
             </button>
             <div class="d-flex gap-1">
               <input
+                [(ngModel)]="searchValue"
                 class="input-group form-control"
                 type="search"
                 placeholder="جستجو ..."
               />
-              <button class="btn btn-primary">⌕</button>
+              <button class="btn btn-primary" (click)="onSearchBtn()">⌕</button>
             </div>
 
-            <ul class="list-group category-list mt-2">
+            <ul class="list-group category-list mt-2 pointer">
               <li class="list-group-item" *ngFor="let category of categories">
                 <a
                   class="text-decoration-none"
