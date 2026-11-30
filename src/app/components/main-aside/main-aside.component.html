@@ -12,7 +12,7 @@
       ><span class="nav-responsive">داشبورد</span></a
     >
     <div class="accordion" id="mainAccordion">
-      <div>
+      <div class="position-relative">
         <a
           class="nav-link mb-2 accordion-header"
           routerLink="/products"
@@ -28,8 +28,13 @@
 
         <div
           id="productsCollapse"
-          class="accordion-collapse collapse"
+          class=""
           data-bs-parent="#mainAccordion"
+          [ngClass]="
+            isMobile
+              ? 'accordion-collapse collapse mobile-filter'
+              : 'accordion-collapse collapse'
+          "
         >
           <div class="accordion-body">
             <button
@@ -60,26 +65,32 @@
           </div>
         </div>
 
-        <a
-          class="nav-link mb-2 accordion-header"
-          routerLink="/users"
-          routerLinkActive="active"
-          data-bs-toggle="collapse"
-          data-bs-target="#usersCollapse"
-          aria-expanded="false"
-          aria-controls="usersCollapse"
-        >
-          <span class="nav-icon">♙</span>
-          <span class="nav-responsive">کاربران</span>
-        </a>
+        <div class="position-relative">
+          <a
+            class="nav-link mb-2 accordion-header"
+            routerLink="/users"
+            routerLinkActive="active"
+            data-bs-toggle="collapse"
+            data-bs-target="#usersCollapse"
+            aria-expanded="false"
+            aria-controls="usersCollapse"
+          >
+            <span class="nav-icon">♙</span>
+            <span class="nav-responsive">کاربران</span>
+          </a>
 
-        <div
-          id="usersCollapse"
-          class="accordion-collapse collapse"
-          data-bs-parent="#mainAccordion"
-        >
-          <div class="accordion-body">
-            <strong>متن تستی کاربران</strong>
+          <div
+            id="usersCollapse"
+            data-bs-parent="#mainAccordion"
+            [ngClass]="
+              isMobile
+                ? 'accordion-collapse collapse mobile-filter'
+                : 'accordion-collapse collapse'
+            "
+          >
+            <div class="accordion-body">
+              <strong>متن تستی کاربران</strong>
+            </div>
           </div>
         </div>
       </div>
