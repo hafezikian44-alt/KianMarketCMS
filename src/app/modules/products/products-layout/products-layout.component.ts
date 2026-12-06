@@ -88,6 +88,12 @@ export class ProductsLayoutComponent implements OnInit {
     });
   }
 
+  onDetailProduct(product: IProductDto) {
+    console.log('onDetailsProduct is called');
+
+    this.productsSerevice.getProductDetails(product);
+  }
+
   previousPage() {
     if (this.currentPage < 2) return;
     this.currentPage = this.currentPage - 1;

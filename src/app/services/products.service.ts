@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import {
   ICreateProductDto,
   IProductDto,
@@ -11,10 +12,10 @@ import { Observable, Subject } from 'rxjs';
 })
 export class ProductsService {
   private http = inject(HttpClient);
-
+  private router = inject(Router);
   categurySub = new Subject<string>();
   categurySlug = this.categurySub.asObservable();
-
+  productDetails?: IProductDto;
   constructor() {}
 
   getProducts(page: number, limit: number) {
@@ -55,6 +56,13 @@ export class ProductsService {
   resetProductSlug() {
     this.categurySub.next('');
   }
+
+  getProductDetails(product: IProductDto) {
+    this.productDetails = product;
+    this.router.navigate(['/product-details', product.id]);
+    console.log('getProductDetails is called', this.productDetails);
+  }
+
   getProductsByCategory(slug: string): Observable<IProductsResponseDto> {
     if (slug === '') {
       return this.http.get<IProductsResponseDto>(

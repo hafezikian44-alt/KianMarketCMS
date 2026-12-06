@@ -1,0 +1,72 @@
+<section class="product-details" dir="rtl">
+  <div class="product-header">
+    <div>
+      <h2>جزئیات محصول</h2>
+      <p>مشاهده اطلاعات کامل محصول</p>
+    </div>
+
+    <span class="product-id">#{{ product?.id }}</span>
+  </div>
+
+  <div class="product-content">
+    <div class="product-image">
+      <img [src]="product?.thumbnail" [alt]="product?.title" />
+
+      <span class="discount-badge">
+        {{ product?.discountPercentage }}% تخفیف
+      </span>
+    </div>
+
+    <div class="product-info">
+      <div class="product-title">
+        <h3>{{ product?.title }}</h3>
+        <span>{{ product?.brand }}</span>
+      </div>
+
+      <p class="product-description">
+        {{ product?.description }}
+      </p>
+
+      <div class="product-price">
+        <span>قیمت محصول</span>
+        <strong>{{ product?.price | currency }}</strong>
+      </div>
+
+      <div class="product-stats">
+        <div class="stat-item">
+          <span>دسته‌بندی</span>
+          <strong>{{ product?.category }}</strong>
+        </div>
+
+        <div class="stat-item">
+          <span>موجودی انبار</span>
+          <strong>{{ product?.stock }} عدد</strong>
+        </div>
+
+        <div class="stat-item">
+          <span>امتیاز محصول</span>
+          <strong>⭐ {{ product?.rating }} / 5</strong>
+        </div>
+
+        <div class="stat-item">
+          <span>شناسه محصول</span>
+          <strong>{{ product?.id }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-gallery" *ngIf="product?.images?.length">
+    <h4>تصاویر محصول</h4>
+
+    <div class="gallery-images">
+      <div class="gallery-item" *ngFor="let image of product?.images">
+        <img [src]="image" [alt]="product?.title" />
+      </div>
+    </div>
+  </div>
+  <div class="mt-3 d-flex justify-content-end gap-2">
+    <button class="btn btn-info">ویرایش محصول</button>
+    <button class="btn btn-danger">حذف محصول</button>
+  </div>
+</section>

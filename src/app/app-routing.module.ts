@@ -4,11 +4,13 @@ import { UsersLayoutComponent } from './modules/users/users-layout/users-layout.
 import { ProductsLayoutComponent } from './modules/products/products-layout/products-layout.component';
 import { LandingPageComponent } from './components/landing-page/landing-page.component';
 import { AboutProgramComponent } from './components/about-program/about-program.component';
+import { ProductDetailsComponent } from './modules/products/product-details/product-details.component';
 
 const routes: Routes = [
   { path: 'users', component: UsersLayoutComponent },
   { path: 'products', component: ProductsLayoutComponent },
   { path: 'dashboard', component: LandingPageComponent },
+  { path: 'product-details/:id', component: ProductDetailsComponent },
   { path: 'about-program', component: AboutProgramComponent },
 ];
 

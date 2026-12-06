@@ -49,7 +49,7 @@
           </tr>
         </thead>
         <tbody id="product-list" *ngFor="let product of products">
-          <tr class="product-ditale">
+          <tr class="product-ditale" (click)="onDetailProduct(product)">
             <td>
               <div class="product-cell">
                 <span class="fw-bold text-light">{{ product.title }}</span>

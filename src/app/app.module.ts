@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { SharedModule } from 'src/app/modules/shared/shared.module';
 import { AboutProgramComponent } from './components/about-program/about-program.component';
 import { FormsModule } from '@angular/forms';
+import { ProductDetailsComponent } from './modules/products/product-details/product-details.component';
 
 @NgModule({
   declarations: [
