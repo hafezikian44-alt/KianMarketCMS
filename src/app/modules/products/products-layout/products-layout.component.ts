@@ -106,7 +106,6 @@ export class ProductsLayoutComponent implements OnInit {
 
   onCloseEditModal() {
     this.isEditModalOpen = false;
-    console.log(this.totalProducts);
   }
   onEditProduct(product: IProductDto) {
     this.confirmEditProduct = product;
@@ -114,7 +113,6 @@ export class ProductsLayoutComponent implements OnInit {
   }
   onCloseDeleteModal() {
     this.isDeleteModalOpen = false;
-    console.log(this.products);
   }
   onDeleteProduct(product: IProductDto) {
     this.currentDelProduct = product;

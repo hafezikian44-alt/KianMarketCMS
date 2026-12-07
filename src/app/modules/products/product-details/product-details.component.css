@@ -189,6 +189,11 @@
   }
 }
 
+@media (max-width: 650px) {
+  .product-details {
+    margin: 50px 20px;
+  }
+}
 @media (max-width: 400px) {
   .product-details {
     padding: 14px;

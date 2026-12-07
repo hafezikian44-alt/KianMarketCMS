@@ -49,8 +49,8 @@
           </tr>
         </thead>
         <tbody id="product-list" *ngFor="let product of products">
-          <tr class="product-ditale" (click)="onDetailProduct(product)">
-            <td>
+          <tr class="product-ditale">
+            <td (click)="onDetailProduct(product)">
               <div class="product-cell">
                 <span class="fw-bold text-light">{{ product.title }}</span>
               </div>
