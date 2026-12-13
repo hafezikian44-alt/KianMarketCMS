@@ -26,6 +26,7 @@ export class MainAsideComponent {
 
   onCategory(slug: string) {
     this.productsService.getProductSlug(slug);
+    categoriesDb.forEach((cat) => cat.slug === slug);
   }
 
   onResetFilter() {

@@ -26,6 +26,7 @@ export interface IProductDto {
 export interface ICategoryDto {
   name: string;
   slug: string;
+  isActive: boolean;
 }
 export interface IProductDimensionsDto {
   width: number;

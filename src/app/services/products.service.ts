@@ -6,15 +6,16 @@ import {
   IProductDto,
   IProductsResponseDto,
 } from '../dtos/products.dto';
-import { Observable, Subject } from 'rxjs';
+import { forkJoin, Observable, Subject } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
 export class ProductsService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  categurySub = new Subject<string>();
+  categurySub = new Subject<string[]>();
   categurySlug = this.categurySub.asObservable();
+  categurySubArray: string[] = [];
   productDetails?: IProductDto;
   constructor() {}
 
@@ -50,28 +51,37 @@ export class ProductsService {
   }
 
   getProductSlug(slug: string) {
-    this.categurySub.next(slug);
-    console.log(this.categurySlug);
+    const existingSlug = this.categurySubArray.find((s) => s === slug);
+    if (existingSlug) {
+      return;
+    } else {
+      this.categurySubArray.push(slug);
+      this.categurySub.next(this.categurySubArray);
+      console.log(this.categurySlug);
+    }
   }
   resetProductSlug() {
-    this.categurySub.next('');
+    this.categurySub.next([]);
+    this.categurySubArray = [];
   }
 
   getProductDetails(product: IProductDto) {
     this.productDetails = product;
-    this.router.navigate(['/product-details', product.id]);
+    this.router.navigate(['/product-details/', product.id]);
     console.log('getProductDetails is called', this.productDetails);
   }
 
-  getProductsByCategory(slug: string): Observable<IProductsResponseDto> {
-    if (slug === '') {
-      return this.http.get<IProductsResponseDto>(
+  getProductsByCategory(slugs: string[]): Observable<IProductsResponseDto[]> {
+    if (slugs.length === 0) {
+      return this.http.get<IProductsResponseDto[]>(
         `https://dummyjson.com/products?limit=6&skip=0`,
       );
-    } else {
+    }
+    const request = slugs.map((slug) => {
       return this.http.get<IProductsResponseDto>(
         `https://dummyjson.com/products/category/${slug}`,
       );
-    }
+    });
+    return forkJoin(request);
   }
 }
