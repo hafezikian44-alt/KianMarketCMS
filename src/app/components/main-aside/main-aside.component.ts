@@ -2,6 +2,8 @@ import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ICategoryDto } from 'src/app/dtos/products.dto';
 import { categoriesDb } from 'src/app/Db/category.db';
+import { changeCategoryStatus } from 'src/app/Db/category.db';
+import { resetCategories } from 'src/app/Db/category.db';
 import { ProductsService } from 'src/app/services/products.service';
 import Fuse from 'fuse.js';
 @Component({
@@ -11,7 +13,8 @@ import Fuse from 'fuse.js';
 })
 export class MainAsideComponent {
   productsService = inject(ProductsService);
-  categories: ICategoryDto[] = categoriesDb;
+  categoriesDb: ICategoryDto[] = categoriesDb;
+  categories: ICategoryDto[] = [];
   searchValue: string = '';
 
   isMobile: boolean = false;
@@ -23,28 +26,37 @@ export class MainAsideComponent {
       this.isMobile = false;
     }
   }
+  getCategoriesValue() {
+    this.categories = categoriesDb.filter(
+      (category) => category.isActive === true,
+    );
+    console.log(this.categories);
+  }
 
   onCategory(slug: string) {
     this.productsService.getProductSlug(slug);
-    categoriesDb.forEach((cat) => cat.slug === slug);
+    changeCategoryStatus(slug);
+    this.getCategoriesValue();
   }
 
   onResetFilter() {
     this.productsService.resetProductSlug();
+    resetCategories();
+    this.getCategoriesValue();
   }
 
   onSearchBtn() {
     if (this.searchValue === '') {
-      this.categories = categoriesDb;
+      this.categoriesDb = categoriesDb;
     } else {
-      const fuse = new Fuse(this.categories, {
+      const fuse = new Fuse(this.categoriesDb, {
         keys: ['name'],
         threshold: 0.6,
       });
       const result = fuse.search(this.searchValue).map((r) => {
         return r.item;
       });
-      this.categories = result;
+      this.categoriesDb = result;
     }
   }
 }

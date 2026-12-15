@@ -1,28 +1,40 @@
 import { ICategoryDto } from '../dtos/products.dto';
 
-export const categoriesDb: ICategoryDto[] = [
-  { name: 'Beauty', slug: 'beauty', isActive: true },
-  { name: 'Fragrances', slug: 'fragrances', isActive: true },
-  { name: 'Furniture', slug: 'furniture', isActive: true },
-  { name: 'Groceries', slug: 'groceries', isActive: true },
-  { name: 'Home Decoration', slug: 'home-decoration', isActive: true },
-  { name: 'Kitchen Accessories', slug: 'kitchen-accessories', isActive: true },
-  { name: 'Laptops', slug: 'laptops', isActive: true },
-  { name: 'Mens Shirts', slug: 'mens-shirts', isActive: true },
-  { name: 'Mens Shoes', slug: 'mens-shoes', isActive: true },
-  { name: 'Mens Watches', slug: 'mens-watches', isActive: true },
-  { name: 'Mobile Accessories', slug: 'mobile-accessories', isActive: true },
-  { name: 'Motorcycle', slug: 'motorcycle', isActive: true },
-  { name: 'Skin Care', slug: 'skin-care', isActive: true },
-  { name: 'Smartphones', slug: 'smartphones', isActive: true },
-  { name: 'Sports Accessories', slug: 'sports-accessories', isActive: true },
-  { name: 'Sunglasses', slug: 'sunglasses', isActive: true },
-  { name: 'Tablets', slug: 'tablets', isActive: true },
-  { name: 'Tops', slug: 'tops', isActive: true },
-  { name: 'Vehicle', slug: 'vehicle', isActive: true },
-  { name: 'Womens Bags', slug: 'womens-bags', isActive: true },
-  { name: 'Womens Dresses', slug: 'womens-dresses', isActive: true },
-  { name: 'Womens Jewellery', slug: 'womens-jewellery', isActive: true },
-  { name: 'Womens Shoes', slug: 'womens-shoes', isActive: true },
-  { name: 'Womens Watches', slug: 'womens-watches', isActive: true },
+export let categoriesDb: ICategoryDto[] = [
+  { name: 'Beauty', slug: 'beauty', isActive: false },
+  { name: 'Fragrances', slug: 'fragrances', isActive: false },
+  { name: 'Furniture', slug: 'furniture', isActive: false },
+  { name: 'Groceries', slug: 'groceries', isActive: false },
+  { name: 'Home Decoration', slug: 'home-decoration', isActive: false },
+  { name: 'Kitchen Accessories', slug: 'kitchen-accessories', isActive: false },
+  { name: 'Laptops', slug: 'laptops', isActive: false },
+  { name: 'Mens Shirts', slug: 'mens-shirts', isActive: false },
+  { name: 'Mens Shoes', slug: 'mens-shoes', isActive: false },
+  { name: 'Mens Watches', slug: 'mens-watches', isActive: false },
+  { name: 'Mobile Accessories', slug: 'mobile-accessories', isActive: false },
+  { name: 'Motorcycle', slug: 'motorcycle', isActive: false },
+  { name: 'Skin Care', slug: 'skin-care', isActive: false },
+  { name: 'Smartphones', slug: 'smartphones', isActive: false },
+  { name: 'Sports Accessories', slug: 'sports-accessories', isActive: false },
+  { name: 'Sunglasses', slug: 'sunglasses', isActive: false },
+  { name: 'Tablets', slug: 'tablets', isActive: false },
+  { name: 'Tops', slug: 'tops', isActive: false },
+  { name: 'Vehicle', slug: 'vehicle', isActive: false },
+  { name: 'Womens Bags', slug: 'womens-bags', isActive: false },
+  { name: 'Womens Dresses', slug: 'womens-dresses', isActive: false },
+  { name: 'Womens Jewellery', slug: 'womens-jewellery', isActive: false },
+  { name: 'Womens Shoes', slug: 'womens-shoes', isActive: false },
+  { name: 'Womens Watches', slug: 'womens-watches', isActive: false },
 ];
+
+export const changeCategoryStatus = (slag: string) => {
+  categoriesDb = categoriesDb.map((category) =>
+    category.slug === slag ? { ...category, isActive: true } : category,
+  );
+  console.log('category status is changed', categoriesDb);
+};
+export const resetCategories = () => {
+  categoriesDb.map((category) => {
+    category.isActive = false;
+  });
+};

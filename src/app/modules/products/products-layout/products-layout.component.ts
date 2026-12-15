@@ -40,13 +40,17 @@ export class ProductsLayoutComponent implements OnInit {
       next: (response) => {
         this.productsSerevice.getProductsByCategory(response).subscribe({
           next: (response) => {
-            console.log('filterd products are got successfuly:', response);
-            this.products = [];
-            response.forEach((category) => {
-              category.products.forEach((product) => {
-                this.products.push(product);
+            if (response.length === 0) {
+              console.error('categories of products couldnt loaded');
+            } else {
+              console.log('filterd products are got successfuly:', response);
+              this.products = [];
+              response.forEach((category) => {
+                category.products.forEach((product) => {
+                  this.products.push(product);
+                });
               });
-            });
+            }
           },
           error: (err) =>
             console.error('products couldent got by categury', err),

@@ -54,7 +54,7 @@
             </div>
 
             <ul class="list-group category-list mt-2 pointer">
-              <li class="list-group-item" *ngFor="let category of categories">
+              <li class="list-group-item" *ngFor="let category of categoriesDb">
                 <a
                   class="text-decoration-none"
                   (click)="onCategory(category.slug); $event.preventDefault()"
@@ -62,6 +62,23 @@
                 >
               </li>
             </ul>
+            <div class="mt-3">
+              <h5 class="alert-title">دسته بندی های انتخاب شده</h5>
+              <div
+                class="bg-primary p-2 text-center rounded-2"
+                *ngIf="categories.length === 0"
+              >
+                هنوز دسته بندی انتخاب نشده
+              </div>
+              <div
+                class="d-flex flex-column gap-1"
+                *ngIf="categories.length > 0"
+              >
+                <div *ngFor="let category of categories">
+                  <div class="category-alert">{{ category.name }}</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
