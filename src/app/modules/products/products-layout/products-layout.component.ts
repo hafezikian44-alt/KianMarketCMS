@@ -29,27 +29,30 @@ export class ProductsLayoutComponent implements OnInit {
   existingSearchProduct: boolean = true;
 
   ngOnInit() {
-    this.productsSerevice
-      .getProducts(this.currentPage, this.limit)
-      .subscribe((response) => {
-        this.products = response.products;
-        this.totalProducts = response.total;
-      });
+    const getProducts = () => {
+      this.productsSerevice
+        .getProducts(this.currentPage, this.limit)
+        .subscribe((response) => {
+          this.products = response.products;
+          this.totalProducts = response.total;
+        });
+    };
+    getProducts();
 
     this.productsSerevice.categurySlug.subscribe({
       next: (response) => {
         this.productsSerevice.getProductsByCategory(response).subscribe({
           next: (response) => {
-            if (response.length === 0) {
-              console.error('categories of products couldnt loaded');
-            } else {
-              console.log('filterd products are got successfuly:', response);
-              this.products = [];
+            console.log('filterd products are got successfuly:', response);
+            this.products = [];
+            if (Array.isArray(response)) {
               response.forEach((category) => {
                 category.products.forEach((product) => {
                   this.products.push(product);
                 });
               });
+            } else {
+              getProducts();
             }
           },
           error: (err) =>

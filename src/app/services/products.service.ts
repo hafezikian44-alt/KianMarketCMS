@@ -71,7 +71,9 @@ export class ProductsService {
     console.log('getProductDetails is called', this.productDetails);
   }
 
-  getProductsByCategory(slugs: string[]): Observable<IProductsResponseDto[]> {
+  getProductsByCategory(
+    slugs: string[],
+  ): Observable<IProductsResponseDto | IProductsResponseDto[]> {
     if (slugs.length === 0) {
       return this.http.get<IProductsResponseDto[]>(
         `https://dummyjson.com/products?limit=6&skip=0`,
