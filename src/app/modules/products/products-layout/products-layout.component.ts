@@ -4,6 +4,7 @@ import { IProductDto } from 'src/app/dtos/products.dto';
 import { ProductsService } from 'src/app/services/products.service';
 import { Subject } from 'rxjs';
 
+type LoadProductsViewMood = 'normal' | 'filterAndSearch';
 @Component({
   selector: 'app-products-layout',
   templateUrl: './products-layout.component.html',
@@ -23,36 +24,41 @@ export class ProductsLayoutComponent implements OnInit {
   limit: number = 6;
   totalProducts: number = 0;
   visiblePage: number = 5;
+  currentMood: LoadProductsViewMood = 'normal';
 
   searchValue: string = '';
   searchMood: boolean = false;
   existingSearchProduct: boolean = true;
 
   ngOnInit() {
-    const getProducts = () => {
-      this.productsSerevice
-        .getProducts(this.currentPage, this.limit)
-        .subscribe((response) => {
-          this.products = response.products;
-          this.totalProducts = response.total;
-        });
-    };
-    getProducts();
-
+    this.getProducts(this.currentPage, this.limit);
+    this.getProductsByCategory();
+  }
+  getProducts(currentPage: number, limit: number) {
+    this.productsSerevice
+      .getProducts(currentPage, limit)
+      .subscribe((response) => {
+        this.products = response.products;
+        this.totalProducts = response.total;
+      });
+  }
+  getProductsByCategory() {
     this.productsSerevice.categurySlug.subscribe({
       next: (response) => {
         this.productsSerevice.getProductsByCategory(response).subscribe({
           next: (response) => {
+            this.currentMood = 'filterAndSearch';
             console.log('filterd products are got successfuly:', response);
             this.products = [];
             if (Array.isArray(response)) {
               response.forEach((category) => {
                 category.products.forEach((product) => {
+                  this.totalProducts = this.products.length + 1;
                   this.products.push(product);
                 });
               });
             } else {
-              getProducts();
+              this.getProducts(this.currentPage, this.limit);
             }
           },
           error: (err) =>
@@ -89,13 +95,11 @@ export class ProductsLayoutComponent implements OnInit {
   onChangePage(page: number): void {
     if (page <= 0 || page > this.totalPages) return;
     this.currentPage = page;
-    this.productsSerevice.getProducts(page, this.limit).subscribe({
-      next: (response) => {
-        this.products = response.products;
-        this.totalProducts = response.total;
-      },
-      error: (err) => console.error('can not get products:', err),
-    });
+    if (this.currentMood === 'normal') {
+      this.getProducts(this.currentPage, this.limit);
+    } else if (this.currentMood === 'filterAndSearch') {
+      this.getProductsByCategory();
+    }
   }
 
   onDetailProduct(product: IProductDto) {
@@ -158,7 +162,7 @@ export class ProductsLayoutComponent implements OnInit {
       });
     if (this.searchValue === '') {
       this.searchMood = false;
-      this.ngOnInit();
+      this.getProducts(this.currentPage, this.limit);
     }
   }
 }
