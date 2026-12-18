@@ -11,21 +11,30 @@ import Fuse from 'fuse.js';
   templateUrl: './main-aside.component.html',
   styleUrls: ['./main-aside.component.css'],
 })
-export class MainAsideComponent {
+export class MainAsideComponent implements OnInit {
   productsService = inject(ProductsService);
   categoriesDb: ICategoryDto[] = categoriesDb;
   categories: ICategoryDto[] = [];
   searchValue: string = '';
 
   isMobile: boolean = false;
+
+  ngOnInit(): void {
+    this.checkScreenSize();
+  }
   @HostListener('window:resize')
   onResize() {
+    this.checkScreenSize();
+  }
+
+  checkScreenSize() {
     if (window.innerWidth <= 950) {
       this.isMobile = true;
     } else {
       this.isMobile = false;
     }
   }
+
   getCategoriesValue() {
     this.categories = categoriesDb.filter(
       (category) => category.isActive === true,

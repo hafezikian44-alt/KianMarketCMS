@@ -4,10 +4,11 @@
   z-index: 10;
   display: flex;
   flex-direction: column;
-  width: 208px;
+  width: 230px;
   padding: 26px 16px 18px;
   background-color: #030057;
   color: #fff;
+  overflow-y: auto;
 }
 
 .brand {
@@ -135,6 +136,7 @@
   .sidebar {
     width: 76px;
     padding: 22px 10px 16px;
+    overflow-y: visible;
   }
 
   .brand {
