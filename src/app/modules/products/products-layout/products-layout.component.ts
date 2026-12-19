@@ -59,6 +59,8 @@ export class ProductsLayoutComponent implements OnInit {
               });
             } else {
               this.getProducts(this.currentPage, this.limit);
+              this.paginateProducts(this.products);
+              this.currentMood = 'normal';
             }
           },
           error: (err) =>
@@ -100,6 +102,12 @@ export class ProductsLayoutComponent implements OnInit {
     } else if (this.currentMood === 'filterAndSearch') {
       this.getProductsByCategory();
     }
+  }
+
+  paginateProducts(products: IProductDto[]): void {
+    const startIndex = (this.currentPage - 1) * this.limit;
+
+    this.products = products.slice(startIndex, startIndex + this.limit);
   }
 
   onDetailProduct(product: IProductDto) {
