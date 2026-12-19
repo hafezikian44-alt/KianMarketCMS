@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { debounceTime, Observable, switchMap } from 'rxjs';
+import { debounceTime, Observable, skip, switchMap } from 'rxjs';
 import { IProductDto } from 'src/app/dtos/products.dto';
 import { ProductsService } from 'src/app/services/products.service';
 import { Subject } from 'rxjs';
@@ -33,6 +33,8 @@ export class ProductsLayoutComponent implements OnInit {
   ngOnInit() {
     this.getProducts(this.currentPage, this.limit);
     this.getProductsByCategory();
+    this.productsSerevice.limit = this.limit;
+    this.productsSerevice.skip = this.currentPage;
   }
   getProducts(currentPage: number, limit: number) {
     this.productsSerevice
@@ -59,7 +61,7 @@ export class ProductsLayoutComponent implements OnInit {
               });
             } else {
               this.getProducts(this.currentPage, this.limit);
-              this.paginateProducts(this.products);
+
               this.currentMood = 'normal';
             }
           },
@@ -100,14 +102,7 @@ export class ProductsLayoutComponent implements OnInit {
     if (this.currentMood === 'normal') {
       this.getProducts(this.currentPage, this.limit);
     } else if (this.currentMood === 'filterAndSearch') {
-      this.getProductsByCategory();
     }
-  }
-
-  paginateProducts(products: IProductDto[]): void {
-    const startIndex = (this.currentPage - 1) * this.limit;
-
-    this.products = products.slice(startIndex, startIndex + this.limit);
   }
 
   onDetailProduct(product: IProductDto) {
