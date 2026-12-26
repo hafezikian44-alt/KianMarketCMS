@@ -1,10 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { debounceTime, Observable, skip, switchMap } from 'rxjs';
+import { debounceTime, Observable, switchMap } from 'rxjs';
 import { IProductDto } from 'src/app/dtos/products.dto';
 import { ProductsService } from 'src/app/services/products.service';
 import { Subject } from 'rxjs';
 
-type LoadProductsViewMood = 'normal' | 'filterAndSearch';
+type LoadProductsViewMood = 'normal' | 'filter' | 'search';
 @Component({
   selector: 'app-products-layout',
   templateUrl: './products-layout.component.html',
@@ -27,14 +27,11 @@ export class ProductsLayoutComponent implements OnInit {
   currentMood: LoadProductsViewMood = 'normal';
 
   searchValue: string = '';
-  searchMood: boolean = false;
   existingSearchProduct: boolean = true;
 
   ngOnInit() {
     this.getProducts(this.currentPage, this.limit);
     this.getProductsByCategory();
-    this.productsSerevice.limit = this.limit;
-    this.productsSerevice.skip = this.currentPage;
   }
   getProducts(currentPage: number, limit: number) {
     this.productsSerevice
@@ -49,7 +46,7 @@ export class ProductsLayoutComponent implements OnInit {
       next: (response) => {
         this.productsSerevice.getProductsByCategory(response).subscribe({
           next: (response) => {
-            this.currentMood = 'filterAndSearch';
+            this.currentMood = 'filter';
             console.log('filterd products are got successfuly:', response);
             this.products = [];
             if (Array.isArray(response)) {
@@ -61,7 +58,7 @@ export class ProductsLayoutComponent implements OnInit {
               });
             } else {
               this.getProducts(this.currentPage, this.limit);
-
+              this.paginateProducts(this.products);
               this.currentMood = 'normal';
             }
           },
@@ -97,12 +94,23 @@ export class ProductsLayoutComponent implements OnInit {
   }
 
   onChangePage(page: number): void {
+    console.log(this.currentMood);
+
     if (page <= 0 || page > this.totalPages) return;
     this.currentPage = page;
     if (this.currentMood === 'normal') {
       this.getProducts(this.currentPage, this.limit);
-    } else if (this.currentMood === 'filterAndSearch') {
+    } else if (this.currentMood === 'filter') {
+      this.getProductsByCategory();
+    } else if (this.currentMood === 'search') {
+      return;
     }
+  }
+
+  paginateProducts(products: IProductDto[]): void {
+    const startIndex = (this.currentPage - 1) * this.limit;
+
+    this.products = products.slice(startIndex, startIndex + this.limit);
   }
 
   onDetailProduct(product: IProductDto) {
@@ -145,9 +153,9 @@ export class ProductsLayoutComponent implements OnInit {
   }
 
   searchRequest(event: any) {
-    this.searchMood = true;
+    this.currentMood = 'search';
     this.productsSerevice
-      .searchProduct(this.searchValue)
+      .searchProduct(this.searchValue, this.limit, this.currentPage)
       .pipe(debounceTime(5000))
       .subscribe({
         next: (response) => {
@@ -164,7 +172,6 @@ export class ProductsLayoutComponent implements OnInit {
           console.error('search opration was not successful:', err),
       });
     if (this.searchValue === '') {
-      this.searchMood = false;
       this.getProducts(this.currentPage, this.limit);
     }
   }

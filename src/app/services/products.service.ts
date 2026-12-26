@@ -17,14 +17,7 @@ export class ProductsService {
   categurySlug = this.categurySub.asObservable();
   categurySubArray: string[] = [];
   productDetails?: IProductDto;
-  limit: number = 1;
-  skip: number = 6;
   constructor() {}
-
-  getLimitAndSkip(limit: number, skip: number) {
-    this.limit = limit;
-    this.skip = skip;
-  }
 
   getProducts(page: number, limit: number) {
     const skip: number = (page - 1) * limit;
@@ -49,11 +42,11 @@ export class ProductsService {
     return this.http.post('https://dummyjson.com/products/add', product);
   }
 
-  searchProduct(query: string) {
+  searchProduct(query: string, limit: number, skip: number) {
     console.log('search products is called !');
 
     return this.http.get<IProductsResponseDto>(
-      `https://dummyjson.com/products/search?q=${query}&limit=${this.limit}&skip=${this.skip}`,
+      `https://dummyjson.com/products/search?q=${query}&limit=${limit}&skip=${skip}`,
     );
   }
 
@@ -88,7 +81,7 @@ export class ProductsService {
     }
     const request = slugs.map((slug) => {
       return this.http.get<IProductsResponseDto>(
-        `https://dummyjson.com/products/category/${slug}?limit=${this.limit}&skip=${this.skip}`,
+        `https://dummyjson.com/products/category/${slug}`,
       );
     });
     return forkJoin(request);
