@@ -31,7 +31,7 @@ export class ProductsLayoutComponent implements OnInit {
 
   ngOnInit() {
     this.getProducts(this.currentPage, this.limit);
-    this.getProductsByCategory();
+    this.getProductsSlug();
   }
   getProducts(currentPage: number, limit: number) {
     this.productsSerevice
@@ -41,30 +41,32 @@ export class ProductsLayoutComponent implements OnInit {
         this.totalProducts = response.total;
       });
   }
-  getProductsByCategory() {
+  getProductsByCategory(slugs: string[]) {
+    this.productsSerevice.getProductsByCategory(slugs).subscribe({
+      next: (response) => {
+        this.currentMood = 'filter';
+        console.log('filterd products are got successfuly:', response);
+        this.products = [];
+        if (Array.isArray(response)) {
+          response.forEach((category) => {
+            category.products.forEach((product) => {
+              this.totalProducts = this.products.length + 1;
+              this.products.push(product);
+            });
+          });
+        } else {
+          this.getProducts(this.currentPage, this.limit);
+          this.paginateProducts(this.products);
+          this.currentMood = 'normal';
+        }
+      },
+      error: (err) => console.error('products couldent got by categury', err),
+    });
+  }
+  getProductsSlug() {
     this.productsSerevice.categurySlug.subscribe({
       next: (response) => {
-        this.productsSerevice.getProductsByCategory(response).subscribe({
-          next: (response) => {
-            this.currentMood = 'filter';
-            console.log('filterd products are got successfuly:', response);
-            this.products = [];
-            if (Array.isArray(response)) {
-              response.forEach((category) => {
-                category.products.forEach((product) => {
-                  this.totalProducts = this.products.length + 1;
-                  this.products.push(product);
-                });
-              });
-            } else {
-              this.getProducts(this.currentPage, this.limit);
-              this.paginateProducts(this.products);
-              this.currentMood = 'normal';
-            }
-          },
-          error: (err) =>
-            console.error('products couldent got by categury', err),
-        });
+        this.getProductsByCategory(response);
       },
       error: (err) => {
         console.error('filterd products couldent got:', err);
@@ -101,7 +103,7 @@ export class ProductsLayoutComponent implements OnInit {
     if (this.currentMood === 'normal') {
       this.getProducts(this.currentPage, this.limit);
     } else if (this.currentMood === 'filter') {
-      this.getProductsByCategory();
+      // this.getProductsByCategory([]);
     } else if (this.currentMood === 'search') {
       return;
     }
@@ -152,7 +154,7 @@ export class ProductsLayoutComponent implements OnInit {
     this.isCreateModalOpen = false;
   }
 
-  searchRequest(event: any) {
+  searchRequest() {
     this.currentMood = 'search';
     this.productsSerevice
       .searchProduct(this.searchValue, this.limit, this.currentPage)
