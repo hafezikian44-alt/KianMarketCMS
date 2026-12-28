@@ -73,6 +73,8 @@ export class ProductsService {
 
   getProductsByCategory(
     slugs: string[],
+    limit: number,
+    skip: number,
   ): Observable<IProductsResponseDto | IProductsResponseDto[]> {
     if (slugs.length === 0) {
       return this.http.get<IProductsResponseDto[]>(
@@ -81,7 +83,7 @@ export class ProductsService {
     }
     const request = slugs.map((slug) => {
       return this.http.get<IProductsResponseDto>(
-        `https://dummyjson.com/products/category/${slug}`,
+        `https://dummyjson.com/products/category/${slug}?&limit=${limit}&skip=${skip}`,
       );
     });
     return forkJoin(request);

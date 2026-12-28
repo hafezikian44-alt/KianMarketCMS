@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { debounceTime, Observable, switchMap } from 'rxjs';
+import { debounceTime, Observable, skip, switchMap } from 'rxjs';
 import { IProductDto } from 'src/app/dtos/products.dto';
 import { ProductsService } from 'src/app/services/products.service';
 import { Subject } from 'rxjs';
@@ -27,11 +27,14 @@ export class ProductsLayoutComponent implements OnInit {
   currentMood: LoadProductsViewMood = 'normal';
 
   searchValue: string = '';
+
   existingSearchProduct: boolean = true;
 
   ngOnInit() {
     this.getProducts(this.currentPage, this.limit);
-    this.getProductsSlug();
+    this.getProductsByCategory();
+    // this.productsSerevice.limit = this.limit;
+    // this.productsSerevice.skip = this.currentPage;
   }
   getProducts(currentPage: number, limit: number) {
     this.productsSerevice
@@ -41,32 +44,34 @@ export class ProductsLayoutComponent implements OnInit {
         this.totalProducts = response.total;
       });
   }
-  getProductsByCategory(slugs: string[]) {
-    this.productsSerevice.getProductsByCategory(slugs).subscribe({
-      next: (response) => {
-        this.currentMood = 'filter';
-        console.log('filterd products are got successfuly:', response);
-        this.products = [];
-        if (Array.isArray(response)) {
-          response.forEach((category) => {
-            category.products.forEach((product) => {
-              this.totalProducts = this.products.length + 1;
-              this.products.push(product);
-            });
-          });
-        } else {
-          this.getProducts(this.currentPage, this.limit);
-          this.paginateProducts(this.products);
-          this.currentMood = 'normal';
-        }
-      },
-      error: (err) => console.error('products couldent got by categury', err),
-    });
-  }
-  getProductsSlug() {
+  getProductsByCategory() {
     this.productsSerevice.categurySlug.subscribe({
       next: (response) => {
-        this.getProductsByCategory(response);
+        this.productsSerevice
+          .getProductsByCategory(response, this.limit, this.currentPage)
+          .subscribe({
+            next: (response) => {
+              this.currentMood = 'filter';
+              console.log('filterd products are got successfuly:', response);
+              this.products = [];
+              if (Array.isArray(response)) {
+                response.forEach((category) => {
+                  category.products.forEach((product) => {
+                    this.totalProducts = this.products.length + 1;
+                    this.products.push(product);
+                    // this.clientSidePagination()
+                    console.log('filterd products: ', product);
+                  });
+                });
+              } else {
+                this.getProducts(this.currentPage, this.limit);
+
+                this.currentMood = 'normal';
+              }
+            },
+            error: (err) =>
+              console.error('products couldent got by categury', err),
+          });
       },
       error: (err) => {
         console.error('filterd products couldent got:', err);
@@ -95,6 +100,12 @@ export class ProductsLayoutComponent implements OnInit {
     return Array.from({ length: this.totalPages }, (_, index) => index + 1);
   }
 
+  clientSidePagination(products: IProductDto[]): void {
+    const startIndex = (this.currentPage - 1) * this.limit;
+
+    this.products = products.slice(startIndex, startIndex + this.limit);
+  }
+
   onChangePage(page: number): void {
     console.log(this.currentMood);
 
@@ -102,33 +113,26 @@ export class ProductsLayoutComponent implements OnInit {
     this.currentPage = page;
     if (this.currentMood === 'normal') {
       this.getProducts(this.currentPage, this.limit);
-    } else if (this.currentMood === 'filter') {
-      // this.getProductsByCategory([]);
     } else if (this.currentMood === 'search') {
-      return;
+      this.searchRequest();
     }
   }
 
-  paginateProducts(products: IProductDto[]): void {
-    const startIndex = (this.currentPage - 1) * this.limit;
-
-    this.products = products.slice(startIndex, startIndex + this.limit);
+  previousPage() {
+    if (this.currentPage <= 1) return;
+    this.currentPage = this.currentPage - 1;
+    this.onChangePage(this.currentPage);
+  }
+  nextPage() {
+    if (this.currentPage >= this.totalPages) return;
+    this.currentPage = this.currentPage + 1;
+    this.onChangePage(this.currentPage);
   }
 
   onDetailProduct(product: IProductDto) {
     console.log('onDetailsProduct is called');
 
     this.productsSerevice.getProductDetails(product);
-  }
-
-  previousPage() {
-    if (this.currentPage < 2) return;
-    this.currentPage = this.currentPage - 1;
-    this.onChangePage(this.currentPage);
-  }
-  nextPage() {
-    this.currentPage = this.currentPage + 1;
-    this.onChangePage(this.currentPage);
   }
 
   onCloseEditModal() {

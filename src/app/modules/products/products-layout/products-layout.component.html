@@ -89,7 +89,10 @@
       <span class="text-light fw-bolder" id="product-total"
         >نمایش {{ totalProducts }} محصول</span
       >
-      <div class="pagination">
+      <div
+        class="pagination"
+        *ngIf="currentMood === 'normal' || currentMood === 'search'"
+      >
         <button aria-label="صفحه قبل" (click)="previousPage()">‹</button>
         <button
           *ngFor="let page of pagination"
